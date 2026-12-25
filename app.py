@@ -1,9 +1,9 @@
 """Convert a bioformats-readable file into one ``ArrayDataset`` per series.
 
-Each series becomes a pyramided ``ArrayDataset``, and everything the file says about it
-is pinned to a *coordinate*: facts true of the whole series (the OME document) hang off the
-origin anchor; facts true of one channel (its histogram, its name) hang off that channel's
-anchor. What it was recorded with and how is said once, of the dataset (`ome_recording.py`).
+Each series becomes a pyramided ``ArrayDataset``. What the file says of it (its OME document)
+is kept with the file, under the series' OME id. What it was recorded with and how is said
+once, of the dataset (`ome_recording.py`). Facts true of one channel (its histogram, its
+name) hang off that channel's anchor.
 Physical scale is an edge, not a property — the series register into one micrometer world,
 and each series gets a scene of its own over it. A tile scan is the exception in both
 directions: its tiles get no scene where the file also holds the stitched image they were
@@ -48,7 +48,6 @@ from mikro.api.schema import (
     CoordinateAnchorInput,
     File,
     LabelInput,
-    OmeMetadataInput,
     PreferredView,
     ProjectionMode,
     Scene,
@@ -251,7 +250,7 @@ def load_series(img: Any, index: int) -> tuple[xr.DataArray, dict[str, str], boo
 def series_ome_json(
     file: File, index: int, image: Any, instrument: Any | None, scale_note: str | None
 ) -> str:
-    """The OME record for this one series, as the JSON string the anchor takes.
+    """The OME record for this one series, as the JSON string the file's metadata takes.
 
     Reduced to this image and its instrument rather than dumping the whole file's
     document: a 40-series slide would otherwise carry 40 identical copies of it, and
@@ -308,29 +307,6 @@ def channel_label(channel: Any | None, index: int, implicit_rgb: bool) -> str:
             if rendered:
                 return rendered
     return f"Channel {index}"
-
-
-def origin_anchor(
-    data: xr.DataArray,
-    file: File,
-    index: int,
-    image: Any,
-    instrument: Any | None,
-    scale_note: str | None,
-) -> CoordinateAnchorInput:
-    """Everything true of the whole series, pinned to voxel (0, ..., 0).
-
-    The axis anchors are built from ``data.dims``, so they follow the squeeze rule
-    automatically — an anchor naming an axis the dataset does not have has nowhere
-    to land.
-    """
-    return CoordinateAnchorInput(
-        axis_anchors=tuple(AxisAnchorInput(axis=str(d), value=0) for d in data.dims),
-        label=LabelInput(label=text(image.name) or f"Series {index}"),
-        ome_metadata=OmeMetadataInput(
-            metadata_string=series_ome_json(file, index, image, instrument, scale_note)
-        ),
-    )
 
 
 def channel_color(
@@ -1011,6 +987,15 @@ def convert_series(
         stitched=bool(MERGED_SUFFIX.search(text(image.name) or "")),
     )
 
+    # What the file says of this series is the file's: kept there, under the name the source
+    # link below gives it, and the dataset carries no copy.
+    mikro.set_file_metadata(
+        file=file.id,
+        series_identifier=str(image.id),
+        format="ome",
+        metadata_string=series_ome_json(file, index, image, instrument, scale_note),
+    )
+
     name = f"{file.name} - {text(image.name) or f'({index})'}"
     dataset = mikro.create_array_dataset(
         data=pyramid[0],
@@ -1019,10 +1004,7 @@ def convert_series(
         axes=axes_for(
             data, types=dict.fromkeys(extra_types, "INDEX"), long_names=AXIS_LONG_NAMES
         ),
-        anchors=[
-            origin_anchor(data, file, index, image, instrument, scale_note),
-            *channel_anchors(specs),
-        ],
+        anchors=channel_anchors(specs),
         recorded_with=how.recorded_with,
         recording=how.recording,
         started_at=how.started_at,

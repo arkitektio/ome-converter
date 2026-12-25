@@ -7,8 +7,8 @@
 Converts any file Bio-Formats can read (czi, lif, nd2, ome-tiff, ...) into mikro datasets,
 one pyramided `ArrayDataset` per series.
 
-Everything the file says about a series is pinned to a coordinate. The OME document goes on
-the series' origin. Each channel's histogram and name go on that channel. What the series was
+The OME document of each series is kept with the file (`setFileMetadata`), under the series'
+OME id. Each channel's histogram and name go on that channel. What the series was
 recorded with and how is said once, of the dataset (see [Recordings](#recordings)). Every
 calibrated series is registered into one micrometer space. Each series gets a scene of its own over that space, with **one layer
 per channel**. The only exception is a packed 8-bit RGB(A) photograph, which gets one RGB
