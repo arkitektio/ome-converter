@@ -340,7 +340,6 @@ def fake_specs(n):
             # Deliberately not the histogram's p1/p99, so a check can tell which of the
             # two a layer was given.
             clim=(10.0 + i, 20.0 + i),
-            ome_channel=None,
         )
         for i in range(n)
     ]
