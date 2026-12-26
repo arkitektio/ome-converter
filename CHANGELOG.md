@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v0.3.0 (2026-12-26)
+
+### Build System
+
+- Needs the mikro client 17.2, which keeps a file's header with the file
+  ([`e4fe2b1`](https://github.com/arkitektio/ome-converter/commit/e4fe2b1769c6ed7c794ea2599c49445e15549716))
+
+### Features
+
+- A dataset says what it was recorded with and how, instead of what state the microscope was in
+  ([`45b0719`](https://github.com/arkitektio/ome-converter/commit/45b07191591a875f6838387c7da58220ea1e1bdb))
+
+- What the file says of itself is kept with the file
+  ([`136cf7e`](https://github.com/arkitektio/ome-converter/commit/136cf7e7f3fdd96db58ee221f2146d86c045c4ca))
+
+
 ## v0.2.15 (2026-12-18)
 
 ### Bug Fixes
