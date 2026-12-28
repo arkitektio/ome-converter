@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.3.1 (2026-12-28)
+
+### Bug Fixes
+
+- A part without an identifier has an empty list of them
+  ([`738e9f9`](https://github.com/arkitektio/ome-converter/commit/738e9f95909126ab2c724d61e904f3a7753b8d3f))
+
+
 ## v0.3.0 (2026-12-26)
 
 ### Build System

@@ -78,7 +78,7 @@ from mikro.inputs.render import composite_graph
 logger = logging.getLogger(__name__)
 
 # The version of the app. A release is the commit tagged with it (v1.2.3).
-__version__ = "0.3.0"
+__version__ = "0.3.1"
 
 app = App(
     "ome-converter",
